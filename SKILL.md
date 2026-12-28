@@ -1,7 +1,7 @@
 ---
 name: oxypages-publish
-description: Publish a static website (HTML, CSS, JS, images, or a ZIP) or a built framework app (React, Vue, Svelte, Vite, Astro, Next.js static export) to OxyPages and hand the user a live HTTPS link. Works with no account for a 30-minute unclaimed link, or with an OxyPages API key for a permanent site the user owns, including editing a site they already have.
-version: 1.1.0
+description: Publish a static website (HTML, CSS, JS, images, or a ZIP), a built framework app (React, Vue, Svelte, Vite, Astro, Next.js static export), or an app that needs a server (Next.js, TanStack Start, newer Lovable projects) to OxyPages and hand the user a live HTTPS link. Works with no account for a 30-minute unclaimed link, or with an OxyPages API key for a permanent site the user owns, including editing a site they already have.
+version: 1.2.0
 homepage: https://oxypages.com
 metadata:
   openclaw:
@@ -18,7 +18,7 @@ metadata:
 
 # Publish a website to OxyPages
 
-OxyPages is static website hosting. You hand it HTML (and any CSS, JS, images or fonts it uses), or the output folder of a framework build, and it is live on an HTTPS link in seconds, on a `*.myoxypages.com` subdomain. OxyPages does not build a no-account upload: for a framework app you run the build first.
+You hand OxyPages HTML (and any CSS, JS, images or fonts it uses), or the output folder of a framework build, and it is live on an HTTPS link in seconds, on a `*.myoxypages.com` subdomain. OxyPages does not build a no-account upload: for a framework app you run the build first. The exception is an app that needs a server (Next.js, TanStack Start): Path 3.
 
 There are two ways to publish, and you must choose based on whether the user has given you an API key. Without a key, also choose by what you are publishing: an HTML page or hand-written static files go to `POST /drops` (Path 1); a framework project (a `package.json` with a build script) is built locally and its output goes to `POST /drops/app` (Path 1b).
 
@@ -191,6 +191,24 @@ jq -n --rawfile c index.html '{files: [{path: "index.html", content: $c}], delet
 ```
 
 This route takes text files only (HTML, CSS, JS, JSON, SVG, text); a binary file is refused with 415, so to replace an image deploy the whole site with step 2. The reply has the same `url` and `deployment_number` as a deploy.
+
+## Path 3 - an app that needs a server (Next.js, TanStack Start)
+
+A Next.js project without `output: "export"`, or a project with `@tanstack/react-start` in its `package.json` (newer Lovable projects), has no finished folder of pages to upload. OxyPages builds and runs it from its source. That needs a free account: there is no 30-minute link for such an app.
+
+It works with the OxyPages command line tool (Node.js 18 or newer), in the project's folder:
+
+```bash
+OXYPAGES_TOKEN="$OXYPAGES_API_KEY" npx -y oxypages
+```
+
+Without a key, ask the user to run `npx oxypages login` once (it opens the browser), then run `npx oxypages`.
+
+It uploads the source without the files `.gitignore` hides, builds it on OxyPages and prints the live URL. Add `--project <subdomain>` to deploy into a project that already exists. If the project is connected to its GitHub repository, push to its branch instead.
+
+When the command names variables that are set only on this computer, ask the user which ones the app needs and let them add each one with `npx oxypages env add NAME`. Never print their values.
+
+The server part of other frameworks (Nuxt, SvelteKit, Remix, Astro in server mode) doesn't run on OxyPages. If such an app can be built as static files, build it and use Path 1b or Path 2.
 
 ## Limits, without guessing
 
